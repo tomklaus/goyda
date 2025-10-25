@@ -1,0 +1,7 @@
+{
+  "name": "goyda.men",
+  "description": "A Progressive Web App for gay dating in Ukraine, offering a free and functional alternative to existing platforms. This MVP includes user profiles, search/filter capabilities, chat, and a post feed.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
