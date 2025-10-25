@@ -2,18 +2,22 @@ import React, { useState, useEffect, useMemo } from 'react';
 import BottomNav from './components/BottomNav';
 import UserProfileCard from './components/UserProfileCard';
 import ThemeSwitcher from './components/ThemeSwitcher';
-import LoginPage from './components/LoginPage';
+import LoginPage, { OAuthData } from './components/LoginPage';
+import CommunityRules from './components/CommunityRules';
+import ProfileSetupForm from './components/ProfileSetupForm';
 import ProfilePage from './components/ProfilePage';
 import { THEMES } from './constants';
 import { Theme, User } from './types';
 import { getMainUser, getMockUsers, updateMainUser } from './services/api';
+import { createUser, getUserByOAuthId, getUserByUserId } from './services/database';
+import { saveUserSession, getCurrentUserId, clearUserSession, isUserLoggedIn } from './utils/session';
+
+type RegistrationStep = 'login' | 'rules' | 'profile-setup' | 'complete';
 
 const App: React.FC = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    // Check if user was previously logged in
-    const savedLoginState = localStorage.getItem('isLoggedIn');
-    return savedLoginState === 'true';
-  });
+  const [isLoggedIn, setIsLoggedIn] = useState(() => isUserLoggedIn());
+  const [registrationStep, setRegistrationStep] = useState<RegistrationStep>('login');
+  const [oauthData, setOauthData] = useState<OAuthData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [theme, setTheme] = useState<Theme>(THEMES[0]);
   const [isThemeSwitcherOpen, setIsThemeSwitcherOpen] = useState(false);
@@ -22,29 +26,33 @@ const App: React.FC = () => {
   const [mainUser, setMainUser] = useState<User | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   
-  // Persist login state to localStorage
+  // Load user data on mount if logged in
   useEffect(() => {
-    localStorage.setItem('isLoggedIn', String(isLoggedIn));
-  }, [isLoggedIn]);
-  
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [fetchedMainUser, fetchedUsers] = await Promise.all([
-          getMainUser(),
-          getMockUsers(),
-        ]);
-        setMainUser(fetchedMainUser);
-        setUsers(fetchedUsers);
-      } catch (error) {
-        console.error("Failed to fetch initial data", error);
-      } finally {
-        setIsLoading(false);
+    const loadUserData = async () => {
+      if (isLoggedIn) {
+        try {
+          const userId = getCurrentUserId();
+          if (userId) {
+            const user = getUserByUserId(userId);
+            if (user) {
+              setMainUser(user);
+              const fetchedUsers = await getMockUsers();
+              setUsers(fetchedUsers);
+            } else {
+              // User ID exists but user not found, clear session
+              clearUserSession();
+              setIsLoggedIn(false);
+            }
+          }
+        } catch (error) {
+          console.error('Failed to load user data:', error);
+        }
       }
+      setIsLoading(false);
     };
     
-    fetchData();
-  }, []);
+    loadUserData();
+  }, [isLoggedIn]);
   
   useEffect(() => {
     // Apply theme colors as CSS variables to the root element
@@ -67,17 +75,57 @@ const App: React.FC = () => {
     };
   }, [selectedUser]);
   
-  const handleLogin = () => {
-    setIsLoggedIn(true);
-    localStorage.setItem('isLoggedIn', 'true');
+  const handleOAuthComplete = async (data: OAuthData) => {
+    setOauthData(data);
+    
+    // Check if user already exists
+    const existingUser = getUserByOAuthId(data.providerId, data.provider);
+    
+    if (existingUser) {
+      // User exists, log them in directly
+      setMainUser(existingUser);
+      saveUserSession(existingUser.userId);
+      setIsLoggedIn(true);
+      setRegistrationStep('complete');
+    } else {
+      // New user, show community rules
+      setRegistrationStep('rules');
+    }
+  };
+  
+  const handleRulesAccept = () => {
+    setRegistrationStep('profile-setup');
+  };
+  
+  const handleRulesBack = () => {
+    setRegistrationStep('login');
+    setOauthData(null);
+  };
+  
+  const handleProfileSetupComplete = async (userData: Partial<User>) => {
+    try {
+      const newUser = createUser(userData as Omit<User, 'id' | 'userId'>);
+      setMainUser(newUser);
+      saveUserSession(newUser.userId);
+      setIsLoggedIn(true);
+      setRegistrationStep('complete');
+    } catch (error) {
+      console.error('Error creating user:', error);
+      alert('Помилка при створенні профілю. Спробуйте ще раз.');
+    }
+  };
+  
+  const handleProfileSetupCancel = () => {
+    setRegistrationStep('login');
+    setOauthData(null);
   };
   
   const handleLogout = () => {
+    clearUserSession();
     setIsLoggedIn(false);
-    localStorage.removeItem('isLoggedIn');
-    // Reset user data
     setMainUser(null);
     setSelectedUser(null);
+    setRegistrationStep('login');
   };
   
   const handleThemeClick = () => {
@@ -157,7 +205,19 @@ const App: React.FC = () => {
   }
   
   if (!isLoggedIn) {
-    return <LoginPage onLogin={handleLogin} />;
+    if (registrationStep === 'login') {
+      return <LoginPage onShowCommunityRules={handleOAuthComplete} />;
+    } else if (registrationStep === 'rules' && oauthData) {
+      return <CommunityRules onAccept={handleRulesAccept} onBack={handleRulesBack} />;
+    } else if (registrationStep === 'profile-setup' && oauthData) {
+      return (
+        <ProfileSetupForm
+          oauthData={oauthData}
+          onComplete={handleProfileSetupComplete}
+          onCancel={handleProfileSetupCancel}
+        />
+      );
+    }
   }
   
   return (
