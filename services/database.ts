@@ -25,14 +25,17 @@ const initializeDatabase = () => {
       avatarUrl TEXT NOT NULL,
       isOnline BOOLEAN NOT NULL DEFAULT 0,
       photos TEXT NOT NULL,
+      privatePhotos TEXT DEFAULT '[]',
+      privateGalleryAccess TEXT DEFAULT '{}',
       bio TEXT NOT NULL DEFAULT '',
       about TEXT NOT NULL DEFAULT '',
       lookingFor TEXT NOT NULL DEFAULT '',
       height INTEGER NOT NULL,
       weight INTEGER NOT NULL,
+      penisSize INTEGER,
       role TEXT NOT NULL,
       bodyType TEXT,
-      relationshipStatus TEXT NOT NULL DEFAULT 'Холостий',
+      relationshipStatus TEXT,
       interests TEXT NOT NULL DEFAULT '[]',
       goals TEXT NOT NULL,
       hivStatus TEXT,
@@ -40,6 +43,12 @@ const initializeDatabase = () => {
       smoking TEXT,
       languages TEXT NOT NULL DEFAULT '[]',
       socials TEXT NOT NULL DEFAULT '{}',
+      commercialServiceType TEXT,
+      commercialSettings TEXT DEFAULT '{}',
+      sexualProfile TEXT DEFAULT '{}',
+      ageDisplayMode TEXT DEFAULT 'exact',
+      nsfwBlurEnabled BOOLEAN DEFAULT 1,
+      nsfwBlurThreshold INTEGER DEFAULT 50,
       createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
       updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
       UNIQUE(oauthProvider, oauthProviderId)
@@ -75,21 +84,30 @@ const userToDbFormat = (user: User) => {
     avatarUrl: user.avatarUrl,
     isOnline: user.isOnline ? 1 : 0,
     photos: JSON.stringify(user.photos),
+    privatePhotos: JSON.stringify(user.privatePhotos || []),
+    privateGalleryAccess: JSON.stringify(user.privateGalleryAccess || {}),
     bio: user.bio,
     about: user.about,
     lookingFor: user.lookingFor,
     height: user.height,
     weight: user.weight,
+    penisSize: user.penisSize || null,
     role: user.role,
     bodyType: user.bodyType || null,
-    relationshipStatus: user.relationshipStatus,
+    relationshipStatus: user.relationshipStatus || null,
     interests: JSON.stringify(user.interests),
     goals: JSON.stringify(user.goals),
     hivStatus: user.hivStatus || null,
     alcohol: user.alcohol || null,
     smoking: user.smoking || null,
     languages: JSON.stringify(user.languages),
-    socials: JSON.stringify(user.socials)
+    socials: JSON.stringify(user.socials),
+    commercialServiceType: user.commercialServiceType || null,
+    commercialSettings: JSON.stringify(user.commercialSettings || {}),
+    sexualProfile: JSON.stringify(user.sexualProfile || {}),
+    ageDisplayMode: user.ageDisplayMode || 'exact',
+    nsfwBlurEnabled: user.nsfwBlurEnabled !== false ? 1 : 0,
+    nsfwBlurThreshold: user.nsfwBlurThreshold || 50
   };
 };
 
@@ -110,11 +128,14 @@ const dbToUserFormat = (row: any): User => {
     avatarUrl: row.avatarUrl,
     isOnline: row.isOnline === 1,
     photos: JSON.parse(row.photos),
+    privatePhotos: JSON.parse(row.privatePhotos || '[]'),
+    privateGalleryAccess: JSON.parse(row.privateGalleryAccess || '{}'),
     bio: row.bio,
     about: row.about,
     lookingFor: row.lookingFor,
     height: row.height,
     weight: row.weight,
+    penisSize: row.penisSize,
     role: row.role,
     bodyType: row.bodyType,
     relationshipStatus: row.relationshipStatus,
@@ -125,6 +146,12 @@ const dbToUserFormat = (row: any): User => {
     smoking: row.smoking,
     languages: JSON.parse(row.languages),
     socials: JSON.parse(row.socials),
+    commercialServiceType: row.commercialServiceType,
+    commercialSettings: JSON.parse(row.commercialSettings || '{}'),
+    sexualProfile: JSON.parse(row.sexualProfile || '{}'),
+    ageDisplayMode: row.ageDisplayMode || 'exact',
+    nsfwBlurEnabled: row.nsfwBlurEnabled === 1,
+    nsfwBlurThreshold: row.nsfwBlurThreshold || 50,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt
   };
@@ -137,14 +164,18 @@ export const saveUser = (user: User): User => {
   const stmt = db.prepare(`
     INSERT INTO users (
       id, userId, oauthProvider, oauthProviderId, email, city, actualLocation,
-      name, age, birthDate, distance, avatarUrl, isOnline, photos, bio, about, lookingFor,
-      height, weight, role, bodyType, relationshipStatus, interests, goals, hivStatus,
-      alcohol, smoking, languages, socials
+      name, age, birthDate, distance, avatarUrl, isOnline, photos, privatePhotos, privateGalleryAccess,
+      bio, about, lookingFor, height, weight, penisSize, role, bodyType, relationshipStatus,
+      interests, goals, hivStatus, alcohol, smoking, languages, socials,
+      commercialServiceType, commercialSettings, sexualProfile,
+      ageDisplayMode, nsfwBlurEnabled, nsfwBlurThreshold
     ) VALUES (
       @id, @userId, @oauthProvider, @oauthProviderId, @email, @city, @actualLocation,
-      @name, @age, @birthDate, @distance, @avatarUrl, @isOnline, @photos, @bio, @about, @lookingFor,
-      @height, @weight, @role, @bodyType, @relationshipStatus, @interests, @goals, @hivStatus,
-      @alcohol, @smoking, @languages, @socials
+      @name, @age, @birthDate, @distance, @avatarUrl, @isOnline, @photos, @privatePhotos, @privateGalleryAccess,
+      @bio, @about, @lookingFor, @height, @weight, @penisSize, @role, @bodyType, @relationshipStatus,
+      @interests, @goals, @hivStatus, @alcohol, @smoking, @languages, @socials,
+      @commercialServiceType, @commercialSettings, @sexualProfile,
+      @ageDisplayMode, @nsfwBlurEnabled, @nsfwBlurThreshold
     )
     ON CONFLICT(id) DO UPDATE SET
       userId = @userId,
@@ -160,11 +191,14 @@ export const saveUser = (user: User): User => {
       avatarUrl = @avatarUrl,
       isOnline = @isOnline,
       photos = @photos,
+      privatePhotos = @privatePhotos,
+      privateGalleryAccess = @privateGalleryAccess,
       bio = @bio,
       about = @about,
       lookingFor = @lookingFor,
       height = @height,
       weight = @weight,
+      penisSize = @penisSize,
       role = @role,
       bodyType = @bodyType,
       relationshipStatus = @relationshipStatus,
@@ -175,6 +209,12 @@ export const saveUser = (user: User): User => {
       smoking = @smoking,
       languages = @languages,
       socials = @socials,
+      commercialServiceType = @commercialServiceType,
+      commercialSettings = @commercialSettings,
+      sexualProfile = @sexualProfile,
+      ageDisplayMode = @ageDisplayMode,
+      nsfwBlurEnabled = @nsfwBlurEnabled,
+      nsfwBlurThreshold = @nsfwBlurThreshold,
       updatedAt = CURRENT_TIMESTAMP
   `);
   
@@ -245,10 +285,12 @@ export const createUser = (userData: Omit<User, 'id' | 'userId' | 'createdAt' | 
     distance: 0,
     isOnline: false,
     bio: '',
-    relationshipStatus: 'Холостий',
     interests: [],
     languages: [],
     socials: {},
+    ageDisplayMode: 'exact',
+    nsfwBlurEnabled: true,
+    nsfwBlurThreshold: 50,
     ...userData,
   };
   
@@ -257,14 +299,18 @@ export const createUser = (userData: Omit<User, 'id' | 'userId' | 'createdAt' | 
   const stmt = db.prepare(`
     INSERT INTO users (
       userId, oauthProvider, oauthProviderId, email, city, actualLocation,
-      name, age, birthDate, distance, avatarUrl, isOnline, photos, bio, about, lookingFor,
-      height, weight, role, bodyType, relationshipStatus, interests, goals, hivStatus,
-      alcohol, smoking, languages, socials
+      name, age, birthDate, distance, avatarUrl, isOnline, photos, privatePhotos, privateGalleryAccess,
+      bio, about, lookingFor, height, weight, penisSize, role, bodyType, relationshipStatus,
+      interests, goals, hivStatus, alcohol, smoking, languages, socials,
+      commercialServiceType, commercialSettings, sexualProfile,
+      ageDisplayMode, nsfwBlurEnabled, nsfwBlurThreshold
     ) VALUES (
       @userId, @oauthProvider, @oauthProviderId, @email, @city, @actualLocation,
-      @name, @age, @birthDate, @distance, @avatarUrl, @isOnline, @photos, @bio, @about, @lookingFor,
-      @height, @weight, @role, @bodyType, @relationshipStatus, @interests, @goals, @hivStatus,
-      @alcohol, @smoking, @languages, @socials
+      @name, @age, @birthDate, @distance, @avatarUrl, @isOnline, @photos, @privatePhotos, @privateGalleryAccess,
+      @bio, @about, @lookingFor, @height, @weight, @penisSize, @role, @bodyType, @relationshipStatus,
+      @interests, @goals, @hivStatus, @alcohol, @smoking, @languages, @socials,
+      @commercialServiceType, @commercialSettings, @sexualProfile,
+      @ageDisplayMode, @nsfwBlurEnabled, @nsfwBlurThreshold
     )
   `);
   
