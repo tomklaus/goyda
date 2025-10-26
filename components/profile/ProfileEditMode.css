@@ -1,0 +1,396 @@
+.profile-edit-mode {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Action Bar */
+.edit-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--surface, #f9f9f9);
+  border-radius: 8px;
+  margin-bottom: 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.edit-action-bar h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.cancel-button,
+.save-button {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancel-button {
+  background: var(--surface, #e0e0e0);
+  color: var(--text-primary, #333);
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: var(--background, #d0d0d0);
+}
+
+.save-button {
+  background: var(--primary, #007bff);
+  color: white;
+}
+
+.save-button:hover:not(:disabled) {
+  background: var(--primary-focus, #0056b3);
+}
+
+.cancel-button:disabled,
+.save-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Edit Sections */
+.edit-section {
+  margin-bottom: 32px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--border, #e0e0e0);
+  border-radius: 8px;
+}
+
+.edit-section h3 {
+  margin: 0 0 16px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary, #333);
+}
+
+/* Photo Editing Grid */
+.photo-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.photo-edit-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: move;
+  transition: opacity 0.2s, transform 0.2s;
+  border: 2px solid transparent;
+}
+
+.photo-edit-item:hover {
+  border-color: var(--primary, #007bff);
+}
+
+.photo-edit-item.dragging {
+  opacity: 0.5;
+}
+
+.photo-edit-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(255, 193, 7, 0.9);
+  color: #333;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  z-index: 10;
+}
+
+/* Photo Controls */
+.photo-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.photo-edit-item:hover .photo-controls {
+  opacity: 1;
+}
+
+.control-btn {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.control-btn:hover {
+  background: white;
+  transform: scale(1.1);
+}
+
+.control-btn.delete {
+  background: rgba(211, 47, 47, 0.9);
+}
+
+.control-btn.delete:hover {
+  background: #d32f2f;
+}
+
+.control-btn.set-avatar {
+  background: rgba(255, 193, 7, 0.9);
+}
+
+.control-btn.set-avatar:hover {
+  background: #ffc107;
+}
+
+/* Photo Upload Button */
+.photo-upload-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 2px dashed var(--border, #ccc);
+  border-radius: 8px;
+  background: var(--surface, #f9f9f9);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.photo-upload-btn:hover {
+  border-color: var(--primary, #007bff);
+  background: var(--background, #f0f0f0);
+}
+
+.upload-icon {
+  font-size: 32px;
+  color: var(--text-secondary, #666);
+  margin-bottom: 8px;
+}
+
+.upload-text {
+  font-size: 13px;
+  color: var(--text-secondary, #666);
+  font-weight: 500;
+}
+
+.upload-status {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--primary, #007bff);
+  font-style: italic;
+}
+
+/* Form Grid */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary, #666);
+}
+
+.form-field input,
+.form-field select {
+  padding: 10px 12px;
+  border: 1px solid var(--border, #ccc);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text-primary, #333);
+  background: white;
+  transition: border-color 0.2s;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: none;
+  border-color: var(--primary, #007bff);
+}
+
+/* Textarea */
+.edit-section textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border, #ccc);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary, #333);
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+
+.edit-section textarea:focus {
+  outline: none;
+  border-color: var(--primary, #007bff);
+}
+
+.char-count {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-secondary, #666);
+  text-align: right;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-content h3 {
+  margin: 0 0 12px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.modal-content p {
+  margin: 0 0 20px 0;
+  font-size: 14px;
+  color: var(--text-secondary, #666);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.delete-button {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  background: #d32f2f;
+  color: white;
+  transition: background 0.2s;
+}
+
+.delete-button:hover {
+  background: #b71c1c;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .profile-edit-mode {
+    padding: 16px;
+  }
+
+  .edit-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .action-buttons {
+    width: 100%;
+  }
+
+  .cancel-button,
+  .save-button {
+    flex: 1;
+  }
+
+  .photo-edit-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .edit-section {
+    padding: 16px;
+  }
+
+  .photo-edit-grid {
+    gap: 8px;
+  }
+}

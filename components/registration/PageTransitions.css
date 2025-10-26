@@ -1,0 +1,209 @@
+/* Page Transitions for Registration Flow */
+
+/* Slide In/Out Animations */
+@keyframes slideInFromRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutToLeft {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutToRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* Fade Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Page Transition Container */
+.page-transition-container {
+  position: relative;
+  overflow: hidden;
+  min-height: 600px;
+}
+
+/* Forward Navigation (Next) */
+.page-enter-forward {
+  animation: slideInFromRight 0.3s ease-out;
+}
+
+.page-exit-forward {
+  animation: slideOutToLeft 0.3s ease-out;
+}
+
+/* Backward Navigation (Previous) */
+.page-enter-backward {
+  animation: slideInFromLeft 0.3s ease-out;
+}
+
+.page-exit-backward {
+  animation: slideOutToRight 0.3s ease-out;
+}
+
+/* Fade Transitions for Mode Switches */
+.mode-fade-enter {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.mode-fade-exit {
+  animation: fadeOut 0.3s ease-in-out;
+}
+
+/* Registration Page Wrapper */
+.registration-page-wrapper {
+  width: 100%;
+  animation-fill-mode: forwards;
+}
+
+/* Edit Mode Toggle Transition */
+.profile-mode-transition {
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+.profile-mode-transition.entering {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.profile-mode-transition.entered {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.profile-mode-transition.exiting {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+/* Progress Bar Animation */
+.progress-bar-transition {
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Button Transitions */
+.nav-button-transition {
+  transition: all 0.2s ease-in-out;
+}
+
+.nav-button-transition:hover {
+  transform: translateX(4px);
+}
+
+.nav-button-transition.prev:hover {
+  transform: translateX(-4px);
+}
+
+/* Page Number Indicator */
+.page-indicator {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.page-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border, #ccc);
+  transition: all 0.3s ease;
+}
+
+.page-dot.active {
+  width: 24px;
+  border-radius: 4px;
+  background: var(--primary, #007bff);
+}
+
+.page-dot.completed {
+  background: var(--primary, #007bff);
+  opacity: 0.5;
+}
+
+/* Smooth Height Transitions */
+.auto-height-transition {
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+/* Mobile Optimizations */
+@media (max-width: 768px) {
+  .page-transition-container {
+    min-height: 500px;
+  }
+
+  /* Faster animations on mobile */
+  .page-enter-forward,
+  .page-exit-forward,
+  .page-enter-backward,
+  .page-exit-backward {
+    animation-duration: 0.25s;
+  }
+}
+
+/* Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-forward,
+  .page-exit-forward,
+  .page-enter-backward,
+  .page-exit-backward,
+  .mode-fade-enter,
+  .mode-fade-exit,
+  .profile-mode-transition,
+  .progress-bar-transition,
+  .nav-button-transition,
+  .page-dot,
+  .auto-height-transition {
+    animation: none;
+    transition: none;
+  }
+}
